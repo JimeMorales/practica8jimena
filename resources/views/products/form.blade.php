@@ -2,15 +2,22 @@
     <div class="container">
         <h1>{{ isset($product) ? 'Editar' : 'Agregar' }} producto</h1>
 
-        <form method='POST' action={{ url('/products') }}
-            class="row g-3 needs-validation" novalidate enctype="multipart/form-data">
+        <form method='POST' action={{ url('/products') }} class="row g-3 needs-validation" novalidate
+            enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="id" value="{{ isset($product) ? $product->id : '' }}">
+
+            @error('error')
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>Error:</strong> {{ $message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @enderror
+
             <div class="col-sm-8 col-md-8 col-lg-5">
                 <label for="validationCustom01" class="form-label">Producto</label>
-                <input name="name" type="text"
-                    class="form-control {{ $errors->has('name')? 'is-invalid' : ''}}" id="validationCustom01"
-                    value="{{ old('name', $product->name ?? '') }}" required maxlength="50">
+                <input name="name" type="text" class="form-control {{ $errors->has('name') ? 'is-invalid' : ''}}"
+                    id="validationCustom01" value="{{ old('name', $product->name ?? '') }}" required maxlength="50">
                 <div class="invalid-feedback">
                     {{ isset($errors) && $errors->has('name') ? $errors->first('name') : 'Campo requerido, máx. 40 caracteres.' }}
                 </div>
@@ -20,9 +27,9 @@
                 <div class="input-group has-validation">
                     <span class="input-group-text" id="inputGroupPrepend">$</span>
                     <input name="price" type="number" min="1" step=".01" max="9999999"
-                        class="form-control {{ $errors->has('price')? 'is-invalid' : ''}}"
-                    value="{{ old('price', $product->price ?? '') }}"
-                    id="validationCustomUsername" aria-describedby="inputGroupPrepend" required>
+                        class="form-control {{ $errors->has('price') ? 'is-invalid' : ''}}"
+                        value="{{ old('price', $product->price ?? '') }}" id="validationCustomUsername"
+                        aria-describedby="inputGroupPrepend" required>
                     <div class="invalid-feedback">
                         {{ isset($errors) && $errors->has('price') ? $errors->first('price') : 'Capture un precio válido' }}
                     </div>
@@ -30,30 +37,28 @@
             </div>
             <div class="col-sm-12 col-md-8 col-lg-5">
                 <label for="validationCustom02" class="form-label">Descripción</label>
-                <textarea class="form-control {{ $errors->has('description')? 'is-invalid' : ''}}" name="description" id="validationCustom02" rows="3" required
-                maxlength="100">{{ old('description', $product->description ?? '') }}</textarea>
+                <textarea class="form-control {{ $errors->has('description') ? 'is-invalid' : ''}}" name="description"
+                    id="validationCustom02" rows="3" required
+                    maxlength="100">{{ old('description', $product->description ?? '') }}</textarea>
                 <div class="invalid-feedback">
                     {{ isset($errors) && $errors->has('description') ? $errors->first('description') : 'Campo requerido y debe tener como máx. 100 caracteres.' }}
                 </div>
             </div>
 
-            <x-image-dropzone
-                name="image"
+            <x-image-dropzone name="image"
                 :current-image="isset($product) && $product->hasImage() ? $product->image_url : null"
-                :current-image-alt="isset($product) ? $product->name : ''"
-                :error="$errors->first('image')"
-                currentimageclass="col-sm-4 col-md-5 col-lg-4"
-                dropzoneclass="col-sm-8 col-md-7 col-lg-8"
-                title="Arrastra tu nueva imagen aquí"
-                subtitle="o haz clic para seleccionar"
-                help-text="Formatos: JPG, PNG, GIF, SVG, WEBP"
-                :max-size="5"
-                :show-current-image="true"
-                dropzone-height="200px"
-            />
+                :current-image-alt="isset($product) ? $product->name : ''" :error="$errors->first('image')"
+                currentimageclass="col-sm-4 col-md-5 col-lg-4" dropzoneclass="col-sm-8 col-md-7 col-lg-8"
+                title="Arrastra tu nueva imagen aquí" subtitle="o haz clic para seleccionar"
+                help-text="Formatos: JPG, PNG, GIF, SVG, WEBP" :max-size="5" :show-current-image="true"
+                dropzone-height="200px" />
 
             <div class="col-12">
-                <button class="btn btn-primary" type="submit">Guardar Producto</button>
+                <button class="btn btn-primary" type="submit" id="productSubmitBtn">
+                    <span id="btnText">Guardar Producto</span>
+                    <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status"
+                        aria-hidden="true"></span>
+                </button>
                 <a href="{{ route('products.index') }}" class="btn btn-secondary ms-2">Cancelar</a>
             </div>
         </form>
@@ -67,15 +72,15 @@
     @section('js')
         <script>
             // Validación de formulario Bootstrap
-            (function() {
+            (function () {
                 'use strict';
 
                 // Obtener todos los formularios que requieren validación
                 var forms = document.querySelectorAll('.needs-validation');
 
                 // Iterar y prevenir envío si hay campos inválidos
-                Array.prototype.slice.call(forms).forEach(function(form) {
-                    form.addEventListener('submit', function(event) {
+                Array.prototype.slice.call(forms).forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
                         if (!form.checkValidity()) {
                             event.preventDefault();
                             event.stopPropagation();
@@ -84,11 +89,39 @@
                         form.classList.add('was-validated')
                     }, false)
                 })
-            })()
+            }())
+
+            // Prevención de doble clic en el botón de guardar
+            const form = document.querySelector('.needs-validation');
+            const submitBtn = document.getElementById('productSubmitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            let isSubmitting = false;
+
+            if (form && submitBtn) {
+                form.addEventListener('submit', function(e) {
+                    // Prevenir múltiples envíos
+                    if (isSubmitting) {
+                        console.log('submit prevented'); 
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    // Validar que el formulario sea válido antes de deshabilitar
+                    if (form.checkValidity()) {
+                        console.log('form.checkValidity'); 
+                        isSubmitting = true;
+                        submitBtn.disabled = true;
+                        btnText.textContent = ' Guardando...';
+                        btnSpinner.classList.remove('d-none');
+                    }
+                });
+            }
+
             // @if (session()->has('errors'))
-            //     @foreach (session('errors')->all() as $error)
-            //         console.log("{{ $error }}");
-            //     @endforeach
+                //     @foreach (session('errors')->all() as $error)
+                    //         console.log("{{ $error }}");
+                //     @endforeach
             // @endif
             // Validaciones adicionales en tiempo real con jquery
             // --------------------------------------------------

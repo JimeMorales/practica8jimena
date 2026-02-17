@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -31,6 +32,16 @@ class ProductController extends Controller
         ]);
     }
 
+    /**
+     * Mostrar productos en la página de bienvenida con paginación
+     */
+    public function welcome()
+    {
+        // 20 productos por página
+        $products = Product::paginate(4);
+        return view("welcome-simple", compact("products"));
+    }
+
     public function create(Request $request)
     {
         return view("products.form");
@@ -45,19 +56,19 @@ class ProductController extends Controller
             Log::info("All files:", $request->allFiles());
             Log::info(
                 "Has file image: " .
-                    ($request->hasFile("image") ? "YES" : "NO"),
+                ($request->hasFile("image") ? "YES" : "NO"),
             );
             if ($request->hasFile("image")) {
                 $file = $request->file("image");
                 Log::info(
                     "File info: " .
-                        json_encode([
-                            "name" => $file->getClientOriginalName(),
-                            "size" => $file->getSize(),
-                            "mime" => $file->getMimeType(),
-                            "valid" => $file->isValid(),
-                            "error" => $file->getError(),
-                        ]),
+                    json_encode([
+                        "name" => $file->getClientOriginalName(),
+                        "size" => $file->getSize(),
+                        "mime" => $file->getMimeType(),
+                        "valid" => $file->isValid(),
+                        "error" => $file->getError(),
+                    ]),
                 );
             }
 
@@ -68,10 +79,9 @@ class ProductController extends Controller
                 "description" => "required|string",
             ]);
 
-            // No agregar imagen al validated array ya que no está validada
-            // La procesaremos por separado
-
             $id = $request->input("id", null);
+
+            DB::beginTransaction();
 
             if ($id) {
                 // actualizar producto existente
@@ -126,18 +136,40 @@ class ProductController extends Controller
                     }
                 }
             }
+
+            DB::commit();
+
             return redirect()
                 ->route("products.index")
                 ->with("success", "Producto registrado exitosamente.");
+
         } catch (ValidationException $e) {
+            DB::rollBack();
             return redirect()->back()->withErrors($e->errors())->withInput();
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            DB::rollBack();
+
+            // Verificar si es un error de duplicado (código 23000 es para violación de integridad)
+            if ($e->getCode() == 23000 || strpos($e->getMessage(), 'Duplicate entry') !== false) {
+                return back()->withInput()
+                    ->withErrors(['error' => 'Este producto ya existe o hay un conflicto con los datos. Por favor, verifica la información e intenta nuevamente.']);
+            }
+
+            // Para otros errores de base de datos
+            Log::error("Database error in ProductController@store: " . $e->getMessage());
+            return back()->withInput()
+                ->withErrors(['error' => 'Ocurrió un error al guardar el producto. Por favor, intenta nuevamente.']);
+
         } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with("error", $e->getMessage());
+            DB::rollBack();
+
+            Log::error("Unexpected error in ProductController@store: " . $e->getMessage());
+            return back()->withInput()
+                ->withErrors(['error' => 'Ocurrió un error inesperado. Por favor, intenta nuevamente.']);
         }
     }
+
 
     public function edit(Request $request, Product $product)
     {

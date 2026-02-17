@@ -8,9 +8,7 @@ use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class RegisterController extends Controller
 {
@@ -55,7 +53,13 @@ class RegisterController extends Controller
         $this->validator($request->all())->validate();
 
         try {
-            event(new Registered($user = $this->create($request->all())));
+            DB::beginTransaction();
+
+            $user = $this->create($request->all());
+
+            DB::commit();
+
+            event(new \Illuminate\Auth\Events\Registered($user));
 
             $this->guard()->login($user);
 
@@ -64,27 +68,29 @@ class RegisterController extends Controller
             }
 
             return $request->wantsJson()
-                        ? new \Illuminate\Http\JsonResponse([], 201)
-                        : redirect($this->redirectPath());
-        } catch (QueryException $e) {
-            // Verificar si es un error de duplicación (código 23000)
-            if ($e->errorInfo[0] === '23000') {
-                // Extraer el campo duplicado del mensaje de error
-                if (strpos($e->getMessage(), 'users_email_unique') !== false) {
-                    return back()->withInput($request->except('password', 'password_confirmation'))
-                                ->withErrors(['email' => 'Este correo electrónico ya está registrado. Por favor, utiliza otro o inicia sesión.']);
-                }
-                
-                // Error de duplicación genérico
+                ? new \Illuminate\Http\JsonResponse([], 201)
+                : redirect($this->redirectPath());
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            DB::rollBack();
+
+            // Verificar si es un error de duplicado (código 23000 es para violación de integridad)
+            if ($e->getCode() == 23000 || strpos($e->getMessage(), 'Duplicate entry') !== false) {
                 return back()->withInput($request->except('password', 'password_confirmation'))
-                            ->withErrors(['email' => 'Este usuario ya existe en el sistema.']);
+                    ->withErrors(['email' => 'Este correo electrónico ya está registrado. Por favor, usa otro correo o intenta iniciar sesión.']);
             }
-            
-            // Si es otro tipo de error de base de datos
+
+            // Para otros errores de base de datos
             return back()->withInput($request->except('password', 'password_confirmation'))
-                        ->withErrors(['error' => 'Ocurrió un error al procesar tu registro. Por favor, intenta nuevamente.']);
+                ->withErrors(['error' => 'Ocurrió un error al procesar tu registro. Por favor, intenta nuevamente.']);
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return back()->withInput($request->except('password', 'password_confirmation'))
+                ->withErrors(['error' => 'Ocurrió un error inesperado. Por favor, intenta nuevamente.']);
         }
     }
+
 
     /**
      * Get a validator for an incoming registration request.
