@@ -33,13 +33,22 @@ class ProductController extends Controller
     }
 
     /**
-     * Mostrar productos en la página de bienvenida con paginación
+     * Mostrar productos en la página de bienvenida con paginación y búsqueda
      */
-    public function welcome()
+    public function welcome(Request $request)
     {
+        $search = $request->query("search");
+
+        $query = Product::query();
+
+        if (!empty($search)) {
+            $query->where("name", "LIKE", "%{$search}%");
+        }
+
         // 20 productos por página
-        $products = Product::paginate(4);
-        return view("welcome-simple", compact("products"));
+        $products = $query->paginate(20);
+
+        return view("welcome-simple", compact("products", "search"));
     }
 
     public function create(Request $request)

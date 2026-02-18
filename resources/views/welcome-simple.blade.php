@@ -7,6 +7,26 @@
 
             <div class="">
                 <h3 class="mb-4 text-center">{{ __('Nuestros Productos') }}</h3>
+
+                <div class="row justify-content-center mb-5">
+                    <div class="col-md-8 col-lg-6">
+                        <form action="{{ route('welcome') }}" method="GET" class="search-form">
+                            <div class="input-group search-pill shadow-sm">
+                                <span class="input-group-text border-0 ps-4" id="search-icon">
+                                    <i class="bi bi-search text-primary fs-5"></i>
+                                </span>
+                                <input type="text" name="search" class="form-control border-0 py-3" 
+                                    placeholder="¿Qué producto estás buscando hoy?" 
+                                    value="{{ request('search') }}" 
+                                    aria-label="Buscar producto" aria-describedby="search-icon">
+                                <button class="btn btn-primary px-4 fw-bold rounded-pill-end" type="submit">
+                                    Buscar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <div class="row row-cols-1 row-cols-md-4 g-4">
                     @forelse($products as $product)
                         <div class="col">
@@ -36,7 +56,7 @@
                 </div>
                 
                 <div class="d-flex justify-content-center mt-4">
-                    {{ $products->links() }}
+                    {{ $products->appends(['search' => request('search')])->links() }}
                 </div>
             </div>
         </div>
@@ -57,6 +77,30 @@
     }
     .card:hover {
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .search-pill {
+        background: #fff;
+        border-radius: 50px;
+        border: 2px solid #f0f0f0;
+        transition: all 0.3s ease;
+        padding-left: 10px;
+        overflow: hidden;
+    }
+    .search-pill:focus-within {
+        border-color: #0d6efd;
+        box-shadow: 0 0.5rem 1.5rem rgba(13, 110, 253, 0.15) !important;
+        transform: translateY(-2px);
+    }
+    .rounded-pill-end {
+        border-radius: 0 50px 50px 0 !important;
+        margin: 2px;
+    }
+    .search-pill input:focus {
+        box-shadow: none;
+        outline: none;
+    }
+    .search-pill .input-group-text {
+        background: transparent;
     }
 </style>
 @endpush

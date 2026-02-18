@@ -79,7 +79,12 @@ class FileService
             }
 
             // Almacenar el archivo
-            $path = $file->storeAs($uploadDirectory, $filename, "public");
+            // Usamos Storage facade directamente para evitar ValueError en versiones recientes de Laravel
+            if (empty($uploadDirectory)) {
+                $uploadDirectory = 'uploads';
+            }
+            
+            $path = Storage::disk('public')->putFileAs($uploadDirectory, $file, $filename);
             Log::info("FileService: File stored at path: " . $path);
 
             $result = [
