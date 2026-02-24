@@ -38,14 +38,25 @@
                 </button>
                 <div class="collapse navbar-collapse" id="collapsibleNavId">
                     <ul class="navbar-nav me-auto mt-2 mt-lg-0">
-                        <!-- <li class="nav-item">
-                                <a class="nav-link active" href="#" aria-current="page"
-                                    >Home
-                                    <span class="visually-hidden">(current)</span></a
-                                >
-                            </li> -->
                     </ul>
-                    <form class="d-flex my-2 my-lg-0">
+                    <div class="d-flex align-items-center">
+                        <ul class="navbar-nav me-3">
+                            <li class="nav-item">
+                                <a class="nav-link position-relative bg-light rounded-pill px-2 py-1" href="{{ Auth::check() ? route('cart.index') : route('register') }}" title="Ver Carrito">
+                                    <i class="bi bi-cart-fill text-primary" style="font-size: 1.2rem;"></i>
+                                    @if(session('cart') && count(session('cart')) > 0)
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count">
+                                            {{ count(session('cart')) }}
+                                        </span>
+                                    @else
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count d-none">
+                                            0
+                                        </span>
+                                    @endif
+                                </a>
+                            </li>
+                        </ul>
+                        <form class="d-flex my-2 my-lg-0">
                         <ul class="navbar-nav me-auto mt-2 mt-lg-0">
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="dropdownId"

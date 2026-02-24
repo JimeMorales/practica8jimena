@@ -58,7 +58,15 @@
                                     <p class="card-text text-muted small">{{ Str::limit($product->description, 100) }}</p>
                                     <div class="d-flex justify-content-between align-items-center mt-3">
                                         <span class="fs-5 fw-bold text-dark">${{ number_format($product->price, 2) }}</span>
-                                        <a href="{{ route('register') }}" class="btn btn-outline-primary btn-sm">Ver más</a>
+                                        @auth
+                                            <button type="button" class="btn btn-primary btn-sm add-to-cart" data-id="{{ $product->id }}">
+                                                <i class="bi bi-cart-plus-fill me-1"></i> Añadir
+                                            </button>
+                                        @else
+                                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">
+                                                <i class="bi bi-cart-plus-fill me-1"></i> Añadir
+                                            </a>
+                                        @endauth
                                     </div>
                                 </div>
                             </div>
@@ -76,6 +84,18 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="cartToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMessage">
+        Producto agregado exitosamente.
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
 </div>
 @endsection
 
@@ -121,12 +141,43 @@
 @endpush
 
 @push('scripts')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
+$(document).ready(function() {
+    $('.add-to-cart').on('click', function() {
+        const productId = $(this).data('id');
+        const button = $(this);
+        
+        button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+
+        $.ajax({
+            url: "{{ route('cart.add') }}",
+            method: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                product_id: productId
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Redirigir directamente al carrito
+                    window.location.href = "{{ route('cart.index') }}";
+                }
+            },
+            error: function() {
+                alert('Hubo un error al agregar el producto.');
+                button.prop('disabled', false).html('<i class="bi bi-cart-plus me-1"></i> Añadir');
+            }
+        });
+    });
+});
+
 @auth
-    // redireccinar a home en 5 segs
+    // OPCIONAL: Eliminar redirección automática al dashboard si se quiere navegar
+    /*
     setTimeout(function() {
         window.location.href = "{{ route('home') }}";
     }, 2000);
+    */
 @endauth
 
 </script>

@@ -12,6 +12,7 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
@@ -38,6 +39,22 @@
 
                     <!-- Right Side Of Navbar -->
                     <ul class="navbar-nav ms-auto">
+                        <!-- Navbar Items -->
+                        <li class="nav-item me-3">
+                            <a class="nav-link position-relative bg-light rounded-pill px-2 py-1" href="{{ Auth::check() ? route('cart.index') : route('register') }}" title="Ver Carrito">
+                                <i class="bi bi-cart-fill text-primary" style="font-size: 1.2rem;"></i>
+                                @if(session('cart') && count(session('cart')) > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count">
+                                        {{ count(session('cart')) }}
+                                    </span>
+                                @else
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count d-none">
+                                        0
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+
                         <!-- Authentication Links -->
                         @guest
                             @if (Route::has('login'))

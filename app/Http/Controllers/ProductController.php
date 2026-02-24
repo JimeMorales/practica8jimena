@@ -45,8 +45,8 @@ class ProductController extends Controller
             $query->where("name", "LIKE", "%{$search}%");
         }
 
-        // 20 productos por página
-        $products = $query->paginate(20);
+        // 8 productos por página para que la paginación sea más visible
+        $products = $query->paginate(8);
 
         return view("welcome-simple", compact("products", "search"));
     }
