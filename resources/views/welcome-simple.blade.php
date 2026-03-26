@@ -63,7 +63,7 @@
                                                 <i class="bi bi-cart-plus-fill me-1"></i> Añadir
                                             </button>
                                         @else
-                                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">
+                                            <a href="{{ route('login') }}" class="btn btn-primary btn-sm">
                                                 <i class="bi bi-cart-plus-fill me-1"></i> Añadir
                                             </a>
                                         @endauth

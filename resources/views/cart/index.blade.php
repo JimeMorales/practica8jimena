@@ -77,7 +77,7 @@
                             <a href="{{ route('welcome') }}" class="btn btn-outline-secondary rounded-pill px-4">
                                 <i class="bi bi-arrow-left me-2"></i> Continuar comprando
                             </a>
-                            <button class="btn btn-success rounded-pill px-4 fw-bold">
+                            <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#paymentModal">
                                 Initializar Pago <i class="bi bi-credit-card ms-2"></i>
                             </button>
                         </div>
@@ -91,6 +91,49 @@
                             </a>
                         </div>
                     @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Selección de Pago -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="paymentModalLabel"><i class="bi bi-shield-lock me-2"></i> Seleccionar Método de Pago</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <p class="mb-4">Has seleccionado productos por un total de: <span class="fw-bold text-primary fs-5">${{ number_format($total, 2) }}</span></p>
+                
+                <div class="d-grid gap-3">
+                    <form action="{{ route('checkout.stripe') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-primary btn-lg w-100 py-3 rounded-3 shadow-sm d-flex align-items-center justify-content-center">
+                            <i class="bi bi-stripe fs-4 me-3"></i> 
+                            <div class="text-start">
+                                <span class="d-block fw-bold">Stripe</span>
+                                <small class="text-muted">Tarjeta de Crédito / Débito</small>
+                            </div>
+                        </button>
+                    </form>
+
+                    <form action="{{ route('checkout.paypal') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-info btn-lg w-100 py-3 rounded-3 shadow-sm d-flex align-items-center justify-content-center">
+                            <i class="bi bi-paypal fs-4 me-3"></i>
+                            <div class="text-start">
+                                <span class="d-block fw-bold">PayPal</span>
+                                <small class="text-muted">Pago seguro con PayPal</small>
+                            </div>
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="mt-4 text-muted">
+                    <small><i class="bi bi-info-circle me-1"></i> El pago se procesará de forma segura. Se generará una referencia bancaria única para tu pedido.</small>
                 </div>
             </div>
         </div>

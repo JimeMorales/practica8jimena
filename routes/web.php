@@ -13,6 +13,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CompanyController;
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CheckoutController;
 
 Route::get("/", [ProductController::class, "welcome"])->name("welcome");
 
@@ -96,5 +97,16 @@ Route::middleware(["auth", "security:auth"])->group(function () {
     Route::post('/cart/add', [\App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
     Route::patch('/cart/update', [\App\Http\Controllers\CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/remove/{id}', [\App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
+
+    // Rutas de Checkout
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout/stripe', [CheckoutController::class, 'processStripe'])->name('checkout.stripe');
+    Route::post('/checkout/paypal', [CheckoutController::class, 'processPayPal'])->name('checkout.paypal');
+    Route::get('/checkout/success', [CheckoutController::class, 'success'])->name('checkout.success');
+    Route::get('/checkout/cancel', [CheckoutController::class, 'cancel'])->name('checkout.cancel');
+    Route::post('/checkout/print/{orderId}', [CheckoutController::class, 'printTicket'])->name('checkout.print');
+
+    // Historial de compras
+    Route::get('/mis-compras', [\App\Http\Controllers\OrderController::class, 'history'])->name('orders.history');
 
 });

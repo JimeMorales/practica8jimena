@@ -40,8 +40,15 @@
                     <!-- Right Side Of Navbar -->
                     <ul class="navbar-nav ms-auto">
                         <!-- Navbar Items -->
+                        @auth
+                        <li class="nav-item me-2 d-flex align-items-center">
+                            <a class="nav-link bg-light rounded-pill px-2 py-1" href="{{ route('orders.history') }}" title="Mis Compras">
+                                <i class="bi bi-clock-history text-primary" style="font-size: 1.2rem;"></i>
+                            </a>
+                        </li>
+                        @endauth
                         <li class="nav-item me-3">
-                            <a class="nav-link position-relative bg-light rounded-pill px-2 py-1" href="{{ Auth::check() ? route('cart.index') : route('register') }}" title="Ver Carrito">
+                            <a class="nav-link position-relative bg-light rounded-pill px-2 py-1" href="{{ Auth::check() ? route('cart.index') : route('login') }}" title="Ver Carrito">
                                 <i class="bi bi-cart-fill text-primary" style="font-size: 1.2rem;"></i>
                                 @if(session('cart') && count(session('cart')) > 0)
                                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count">
