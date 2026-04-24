@@ -79,12 +79,17 @@ class FileService
             }
 
             // Almacenar el archivo
-            // Usamos Storage facade directamente para evitar ValueError en versiones recientes de Laravel
+            // Usamos Storage facade y fopen con getPathname para evitar ValueError en Windows/Herd
             if (empty($uploadDirectory)) {
                 $uploadDirectory = 'uploads';
             }
             
-            $path = Storage::disk('public')->putFileAs($uploadDirectory, $file, $filename);
+            $stream = fopen($file->getPathname(), 'r');
+            $path = trim($uploadDirectory . '/' . $filename, '/');
+            Storage::disk('public')->put($path, $stream);
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
             Log::info("FileService: File stored at path: " . $path);
 
             $result = [

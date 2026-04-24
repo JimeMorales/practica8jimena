@@ -1,0 +1,11 @@
+[2026-04-24 05:42:46] local.INFO: Has file image: YES
+[2026-04-24 05:42:46] local.INFO: File info: {"name":"chicle.jpg","size":105969,"mime":"image\/jpeg","valid":true,"error":0}
+Array
+(
+    [name] => chicle.jpg
+    [size] => 105969
+    [mime] => image/jpeg
+    [valid] => 1
+    [error] => 0
+)
+
